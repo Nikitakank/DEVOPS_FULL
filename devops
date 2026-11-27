@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DevOps Drill</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f5f8;--card:#fff;--tx:#14213d;--mut:#5d6b85;--ac:#0e7c86;--ac2:#f59e0b;--ok:#15803d;--bad:#c2410c;--bd:#d9e0ea;--hero:#14213d;--herotx:#eaf2ff;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1220;--card:#111b2e;--tx:#e6edf8;--mut:#93a3c0;--ac:#2dd4bf;--ac2:#fbbf24;--ok:#4ade80;--bad:#fb923c;--bd:#22304a;--hero:#0f1a30;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0b1220;--card:#111b2e;--tx:#e6edf8;--mut:#93a3c0;--ac:#2dd4bf;--ac2:#fbbf24;--ok:#4ade80;--bad:#fb923c;--bd:#22304a;--hero:#0f1a30;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--tx);font:16px/1.55 "Space Grotesk",system-ui,sans-serif;min-height:100%}
+.wrap{max-width:900px;margin:0 auto;padding:18px 16px 60px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.logo{font-weight:700;font-size:20px;letter-spacing:-.3px}
+.logo span{color:var(--ac)}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible{outline:3px solid var(--ac2);outline-offset:2px}
+.ghost{background:none;border:1px solid var(--bd);border-radius:10px;padding:6px 12px}
+.hero{background:var(--hero);color:var(--herotx);border-radius:18px;padding:22px;position:relative;overflow:hidden}
+.hero h1{margin:0 0 4px;font-size:clamp(24px,5vw,34px);letter-spacing:-.8px}
+.hero p{margin:0 0 16px;color:#b8c7e6;max-width:52ch}
+.flow{display:flex;gap:6px;align-items:stretch;overflow-x:auto;padding:4px 0 10px}
+.node{flex:1 0 96px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.14);border-radius:12px;padding:10px 6px;text-align:center;transition:.35s;opacity:.55}
+.node b{display:block;font-size:24px;font-weight:400}
+.node small{font:600 12px "JetBrains Mono",monospace}
+.node.on{opacity:1;border-color:var(--ac2);background:rgba(245,158,11,.18);transform:translateY(-4px)}
+.node.done{opacity:.95;border-color:var(--ac)}
+.arrow{align-self:center;color:#7d90b5}
+.cap{font:14px/1.5 "JetBrains Mono",monospace;background:rgba(0,0,0,.28);border-radius:10px;padding:10px 12px;min-height:46px;margin:6px 0 12px}
+.play{background:var(--ac2);color:#2a1b00;border:0;border-radius:10px;padding:9px 18px;font-weight:700}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 10px}
+.chip{background:var(--card);border:1.5px solid var(--bd);border-radius:999px;padding:8px 15px;font-weight:600}
+.chip[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:#fff}
+.lv{display:flex;gap:8px;margin-bottom:14px}
+.lv button{flex:1;background:var(--card);border:1.5px solid var(--bd);border-radius:12px;padding:10px 6px;font-weight:600}
+.lv button[aria-pressed=true]{border-color:var(--ac2);box-shadow:inset 0 -4px 0 var(--ac2)}
+.lv small{display:block;color:var(--mut);font:400 12px "JetBrains Mono",monospace}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:20px}
+.bar{height:6px;background:var(--bd);border-radius:9px;overflow:hidden;margin-bottom:14px}
+.bar i{display:block;height:100%;background:var(--ac);transition:width .4s}
+.meta{display:flex;justify-content:space-between;color:var(--mut);font-size:14px}
+.card h2{font-size:21px;margin:8px 0 14px;line-height:1.35;max-width:62ch}
+.opt{display:block;width:100%;text-align:left;background:var(--bg);border:1.5px solid var(--bd);border-radius:12px;padding:12px 14px;margin-bottom:9px;transition:.15s}
+.opt:hover:not([disabled]){border-color:var(--ac)}
+.opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,transparent)}
+.opt.no{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 15%,transparent)}
+.why{margin-top:12px;padding:12px 14px;border-left:4px solid var(--ac2);background:var(--bg);border-radius:0 10px 10px 0;font-size:15px}
+.why code,.why em{font-family:"JetBrains Mono",monospace;font-style:normal;color:var(--ac)}
+.next{margin-top:14px;background:var(--ac);color:#fff;border:0;border-radius:10px;padding:10px 20px;font-weight:700}
+.res{text-align:center;padding:10px 0}
+.big{font-size:56px;font-weight:700;letter-spacing:-2px}
+.foot{color:var(--mut);font-size:13px;margin-top:18px;text-align:center}
+.book{margin-top:18px}.book h2{margin:0 0 10px;font-size:20px}.book h3{margin:18px 0 6px;font-size:16px}.book input{width:100%;font:inherit;padding:11px 14px;border:1.5px solid var(--bd);border-radius:12px;background:var(--bg);color:var(--tx)}.row{display:flex;gap:12px;padding:7px 0;border-bottom:1px solid var(--bd);font-size:14.5px}.row code{flex:0 0 42%;font:600 13px "JetBrains Mono",monospace;color:var(--ac);word-break:break-word}.row span{flex:1}@media (max-width:560px){.row{flex-direction:column;gap:2px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><div class="logo">DevOps<span>Drill</span></div><button class="ghost" id="th" aria-label="Toggle theme">Theme</button></div>
+  <section class="hero">
+    <h1 id="ht"></h1>
+    <p>Watch how it works in 10 seconds, then test yourself. Real-world examples explain every answer.</p>
+    <div class="flow" id="flow"></div>
+    <div class="cap" id="cap">Press play to watch the flow.</div>
+    <button class="play" id="play">▶ Play clip</button>
+  </section>
+  <div class="chips" id="chips"></div>
+  <div class="lv" id="lv"></div>
+  <div class="card" id="quiz"></div>
+  <div class="card book"><h2>📖 Handbook: commands and key ideas</h2><input id="bs" type="search" placeholder="Search all topics, e.g. rollback, volume, grep..." aria-label="Search handbook"><div id="bk"></div></div>
+  <div class="foot">Your best scores are saved in this browser. Add your own questions in the DATA section of this file.</div>
+</div>
+<script>
+/* ===== DATA: edit/add topics and questions here =====
+ q: [question, [options], correctIndex, explanation] */
+const D={
+docker:{n:"Docker",e:"🐳",flow:[["📝","Dockerfile","You write the recipe: base image, copy code, install deps."],["🔨","Build","docker build turns the recipe into an image, layer by layer."],["📦","Image","A read-only snapshot. Same image runs the same everywhere."],["🗄️","Registry","docker push sends it to ECR or Docker Hub."],["🚀","Container","docker run starts it. Now it is a live, isolated process."]],
+q:{basic:[
+["Which command lists running containers?",["docker ps","docker images","docker build","docker pull"],0,"Use <code>docker ps -a</code> to also see stopped ones. Handy when a crashed container seems to have vanished."],
+["What does a Dockerfile do?",["Defines the steps to build an image","Starts a cluster","Stores secrets","Monitors logs"],0,"Example: <em>FROM node:20</em>, <em>COPY . .</em>, <em>CMD node app.js</em> builds your Node app image."]],
+medium:[
+["Which keeps data after a container is deleted?",["A volume","The container layer","An image tag","A port mapping"],0,"A database container with <code>-v pgdata:/var/lib/postgresql/data</code> keeps its data after being recreated."],
+["ENTRYPOINT vs CMD?",["ENTRYPOINT is the fixed executable, CMD gives default arguments","They are identical","CMD runs at build time","ENTRYPOINT is Windows only"],0,"With ENTRYPOINT [&quot;curl&quot;] and CMD [&quot;-I&quot;], you can override just the arguments at run time."]],
+hard:[
+["Best way to get a small, clean production image?",["Multi-stage build","Install compilers in the final image","Use the latest tag","Run everything as root"],0,"Build a Go or Java app in stage 1, copy only the binary or jar to a slim image in stage 2. Often 800 MB drops to 50 MB."],
+["A container dies instantly with exit code 137. Most likely cause?",["Killed by OOM or SIGKILL","Port conflict","Wrong image tag","DNS failure"],0,"137 = 128 + 9 (SIGKILL). Check <code>docker inspect</code> for OOMKilled and raise the memory limit."]]}},
+k8s:{n:"Kubernetes",e:"☸️",flow:[["⌨️","kubectl apply","You submit a YAML manifest."],["🧠","API Server","Validates it and stores the desired state in etcd."],["📋","Scheduler","Picks the best node with enough CPU and memory."],["🖥️","Kubelet","The node agent pulls the image and starts the container."],["✅","Pod Running","Controllers keep it matching your desired state."]],
+q:{basic:[
+["Smallest deployable unit in Kubernetes?",["Pod","Node","Deployment","Namespace"],0,"A Pod wraps one or more containers sharing network and storage. You rarely create bare Pods, Deployments do it for you."],
+["Which command lists pods?",["kubectl get pods","kubectl show pods","kubectl list pods","kubectl pods"],0,"Add <code>-n prod</code> for a namespace or <code>-o wide</code> to see the node and IP."]],
+medium:[
+["Pod is in CrashLoopBackOff. Best first step?",["kubectl logs --previous and kubectl describe pod","Delete the node","Reinstall kubectl","Scale the cluster to zero"],0,"<code>--previous</code> shows the logs of the crashed run. Describe shows events like failed probes or OOMKilled."],
+["Which Service type creates a cloud load balancer?",["LoadBalancer","ClusterIP","ExternalName","Headless"],0,"On EKS this provisions an AWS ELB/NLB automatically. ClusterIP is internal only."]],
+hard:[
+["A readiness probe fails. What happens?",["Pod is removed from Service endpoints but not restarted","Pod is restarted","Node is drained","Deployment is deleted"],0,"Liveness failure restarts the container, readiness failure only stops traffic. Great for slow warm-ups."],
+["What controls zero-downtime rolling updates?",["maxSurge and maxUnavailable","nodeSelector","taints","ConfigMap"],0,"With maxUnavailable: 0 and maxSurge: 1, a new pod must be Ready before an old one is removed."]]}},
+cicd:{n:"CI/CD",e:"🔁",flow:[["💾","Commit","Developer pushes code to Git."],["🔨","Build","Pipeline compiles and builds the Docker image."],["🧪","Test","Unit and integration tests must pass."],["🛡️","Scan","Check for vulnerabilities and leaked secrets."],["🚀","Deploy","Roll out to staging, then production."]],
+q:{basic:[
+["What does CI stand for?",["Continuous Integration","Container Instance","Cloud Infrastructure","Code Inspection"],0,"Every push is merged and tested automatically, so broken code is caught in minutes, not at release time."],
+["Where do GitHub Actions workflows live?",[".github/workflows/","/etc/actions","/pipelines","/.git/hooks"],0,"Any YAML file in <code>.github/workflows/</code> is picked up, e.g. <em>deploy.yml</em> on push to main."]],
+medium:[
+["Best place to keep cloud credentials for a pipeline?",["Encrypted CI secrets or a secrets manager","In the repo","In the Dockerfile","In the README"],0,"Better still on AWS: use OIDC so GitHub assumes an IAM role with no long-lived keys."],
+["What is blue/green deployment?",["Two identical environments, traffic switches to the new one","Deploying only at night","Deploying to one server at a time","Testing in production only"],0,"If green breaks, flip the load balancer back to blue in seconds. Fast rollback is the main win."]],
+hard:[
+["Pipeline is slow because dependencies download every run. Fix?",["Cache dependencies and Docker layers","Add more stages","Skip the tests","Use a bigger repo"],0,"Cache <em>~/.m2</em>, <em>node_modules</em> or use BuildKit cache. Builds often drop from 10 min to 2 min."],
+["What is a canary release?",["Send a small share of traffic to the new version and watch metrics","Deploy to all users at once","Deploy only on Fridays","Run tests twice"],0,"Start at 5% traffic. If error rate stays flat, move to 25%, 50%, 100%. Otherwise auto-rollback."]]}},
+aws:{n:"AWS",e:"☁️",flow:[["👤","User","Browser requests app.example.com."],["🌐","Route 53","DNS resolves to the load balancer."],["⚖️","ALB","Spreads requests over healthy targets."],["🖥️","EC2 / ASG","Auto Scaling adds servers when CPU is high."],["🗃️","RDS","Database in a private subnet."]],
+q:{basic:[
+["Which AWS service stores objects like images and backups?",["S3","EBS","RDS","VPC"],0,"S3 is object storage with 11 nines durability. Great for logs, backups and static websites."],
+["What is IAM used for?",["Managing who can access what","Hosting websites","Running containers","Storing logs"],0,"Users, roles and policies. Example: a policy that allows only <code>s3:GetObject</code> on one bucket."]],
+medium:[
+["A private-subnet EC2 needs outbound internet. What do you add?",["NAT Gateway","Internet Gateway on the subnet route for inbound","Elastic IP only","VPC peering"],0,"Private subnet route table: 0.0.0.0/0 to a NAT Gateway placed in a public subnet. It allows outbound only."],
+["Why use an ALB with an Auto Scaling Group?",["Distribute traffic and scale on demand","Store files","Encrypt disks","Manage DNS"],0,"ALB health checks remove bad instances, ASG replaces them. Self-healing and scalable."]],
+hard:[
+["EC2 has an IAM role but gets AccessDenied on S3. First check?",["Role policy and bucket policy permissions","Reboot the instance","Change the AMI","Add more CPU"],0,"Check for explicit Deny, missing actions, or a bucket policy. The IAM Policy Simulator shows the exact cause."],
+["Best way to give another AWS account access?",["Cross-account role with sts:AssumeRole","Share access keys","Make the bucket public","Share root password"],0,"Temporary credentials, full CloudTrail audit, least privilege. Never share long-lived keys."]]}},
+tf:{n:"Terraform",e:"🧱",flow:[["✍️","Write .tf","Describe infra as code."],["⚙️","init","Downloads providers and sets up the backend."],["🔍","plan","Shows what will be created, changed or destroyed."],["✔️","apply","Creates the real resources in AWS."],["🌍","Infra live","State file now tracks everything."]],
+q:{basic:[
+["What does terraform plan do?",["Shows changes without applying them","Destroys resources","Formats code","Creates the state bucket"],0,"Always review the plan. Spotting a surprise <em>destroy</em> here saves production."],
+["What does the state file store?",["Mapping between your code and real resources","Your AWS password","Docker images","Git history"],0,"Without state, Terraform would not know which EC2 it already created."]],
+medium:[
+["Best remote state setup on AWS?",["S3 bucket with DynamoDB locking","Local file in Git","Email it","Parameter Store only"],0,"S3 stores state, DynamoDB lock stops two engineers applying at once. Enable versioning too."],
+["Why use Terraform modules?",["Reusable, consistent building blocks","Faster internet","Free resources","To hide state"],0,"Write a vpc module once, reuse for dev, stage and prod with different variables."]],
+hard:[
+["Someone edited a security group manually. What is this called and the fix?",["Drift: run plan to detect, then apply or import","Lock: delete state","Taint: ignore it","Bug: reinstall Terraform"],0,"Plan will show the difference. Apply to revert it, or update code to match if the manual change was intended."],
+["How do you stop an accidental destroy of a prod database?",["lifecycle { prevent_destroy = true }","Rename the file","Use a smaller instance","Delete the plan"],0,"Terraform errors out instead of destroying. Pair with deletion protection on RDS."]]}},
+linux:{n:"Linux",e:"🐧",flow:[["⌨️","Command","You type a command in the shell."],["🔎","PATH lookup","The shell finds the program in PATH."],["⚙️","Process","The kernel starts a process with a PID."],["🔐","Permissions","Kernel checks user, group and mode bits."],["📄","Output","Result goes to stdout, errors to stderr."]],
+q:{basic:[
+["Which command shows free disk space per filesystem?",["df -h","ls -l","pwd","echo"],0,"<code>df -h</code> shows space per mount. First command to run when an app says no space left on device."],
+["Which command shows live CPU and memory per process?",["top","cat","mkdir","cd"],0,"<code>top</code> (or htop) finds the process eating CPU during an incident."]],
+medium:[
+["What does chmod 644 file.txt give?",["Owner read and write, others read only","Everyone full access","Owner execute only","No access to anyone"],0,"SSH private keys need <code>chmod 600</code>, or ssh refuses to use them."],
+["Follow a log live and show only errors?",["tail -f app.log | grep ERROR","ls ERROR","df app.log","cat ERROR app.log"],0,"Great while a deployment is rolling out and you watch for failures."]],
+hard:[
+["Disk is 100% full but du finds little data. Likely cause?",["A deleted file is still held open by a process","Corrupt RAM","Wrong timezone","DNS failure"],0,"Find it with <code>lsof | grep deleted</code>, then restart that process. Common with rotated logs."],
+["Load average is 20 on 4 cores but CPU is mostly idle. Likely cause?",["Processes blocked on disk or network I/O","Too many CPUs","Bad keyboard","Low RAM speed"],0,"Check <code>iostat</code> and the wa column in top. Often a slow EBS volume."]]}},
+git:{n:"Git",e:"🌿",flow:[["✏️","Edit","You change files in your working directory."],["➕","git add","Choose changes to stage."],["💾","git commit","Save a snapshot to local history."],["⬆️","git push","Send commits to the remote repo."],["🔀","Pull request","Team reviews, CI runs, then merge."]],
+q:{basic:[
+["Which command saves staged changes to history?",["git commit","git push","git add","git clone"],0,"Write clear messages like <em>fix: retry S3 upload on timeout</em>."],
+["What does git clone do?",["Copies a remote repo to your machine","Deletes a branch","Creates a server","Merges two repos"],0,"First step on a new project: clone the repo, then create a feature branch."]],
+medium:[
+["Undo the last commit but keep the changes staged?",["git reset --soft HEAD~1","git clean -fd","git stash drop","git remote rm"],0,"Useful when you committed too early or to the wrong message."],
+["Merge vs rebase?",["Rebase replays your commits on top of another branch for linear history","They are identical","Merge deletes history","Rebase only works on tags"],0,"Never rebase commits that others already pulled."]],
+hard:[
+["A bad commit is already on shared main. Safest undo?",["git revert the commit and push","Force push a reset","Delete the repo","Ask everyone to re-clone"],0,"Revert adds a new commit that undoes the change, so history stays intact for the team."],
+["How do you find the commit that introduced a bug?",["git bisect","git init","git tag","git fetch"],0,"Bisect binary-searches history. 1000 commits take about 10 checks."]]}},
+mon:{n:"Monitoring",e:"📈",flow:[["🧩","App","Your service exposes metrics and logs."],["📥","Collect","Prometheus scrapes or CloudWatch agent ships data."],["🗄️","Store","Time-series database keeps the history."],["📊","Grafana","Dashboards show trends and spikes."],["🔔","Alert","On-call gets paged when a rule fires."]],
+q:{basic:[
+["Which tool is popular for metric dashboards?",["Grafana","Docker","Terraform","Git"],0,"Grafana reads Prometheus, CloudWatch and many other data sources."],
+["Which AWS service collects metrics and logs?",["CloudWatch","S3 Glacier","Route 53","Lambda@Edge"],0,"EC2 CPU is built in. Memory and disk need the CloudWatch agent."]],
+medium:[
+["How does Prometheus usually collect metrics?",["Scrapes the /metrics endpoint of targets","Targets email it","It reads Git","It SSHs into servers"],0,"A pull model. In Kubernetes it discovers pods automatically."],
+["Which are the four golden signals?",["Latency, traffic, errors, saturation","CPU, RAM, disk, GPU","Build, test, scan, deploy","Plan, apply, init, destroy"],0,"Watch these four for any service and you catch most real user problems."]],
+hard:[
+["An alert fires all day and the team ignores it. Best fix?",["Alert on user-facing symptoms with thresholds and duration","Add more alerts","Mute everything","Lower every threshold"],0,"Alert fatigue hides real outages. Page only for things a human must act on now."],
+["A 99.9% monthly SLO allows about how much downtime?",["About 43 minutes","About 4 hours","About 7 minutes","About 1 day"],0,"30 days x 24 h x 60 min x 0.1% = 43.2 min. That is your error budget."]]}}
+};
+
+const N={
+docker:[["docker build -t app .","Build an image from the Dockerfile"],["docker run -d -p 80:8080 app","Run detached, map host port to container port"],["docker logs -f name","Follow container logs"],["docker exec -it name sh","Open a shell inside a running container"],["docker system prune","Remove unused containers, images, networks"],["docker compose up -d","Start a multi-container app from compose.yml"]],
+k8s:[["kubectl apply -f x.yaml","Create or update resources from a file"],["kubectl describe pod p","Events, probes, reasons for failure"],["kubectl logs p --previous","Logs of the crashed container"],["kubectl rollout undo deploy/d","Roll back to the previous version"],["kubectl top pods","CPU and memory usage per pod"],["kubectl port-forward p 8080:80","Test a pod locally without a Service"]],
+cicd:[["Pipeline stages","Build, test, scan, package, deploy, verify"],["OIDC to AWS","Pipeline assumes an IAM role, no stored keys"],["Rollback plan","Keep previous image tag so you can redeploy fast"],["Artifacts","Build once, promote the same image to each environment"],["Quality gate","Block merge if tests or scans fail"]],
+aws:[["aws sts get-caller-identity","Shows which identity your CLI is using"],["aws s3 sync . s3://bucket","Upload or sync a folder to S3"],["Security group","Stateful firewall at instance level"],["NACL","Stateless firewall at subnet level"],["Public vs private subnet","Public routes to an Internet Gateway, private uses NAT"],["CloudTrail","Records who did which API call"]],
+tf:[["terraform init","Download providers, configure backend"],["terraform plan -out=tfplan","Save the exact plan to apply later"],["terraform state list","Show resources tracked in state"],["terraform import","Bring an existing resource under Terraform"],["terraform fmt and validate","Format code and check syntax"]],
+linux:[["journalctl -u svc -f","Follow systemd service logs"],["systemctl status svc","Check if a service is running"],["ss -tulpn","Which process listens on which port"],["grep -r text /path","Search text recursively"],["curl -I url","Check HTTP status and headers"],["free -m","Memory usage in MB"]],
+git:[["git switch -c feature","Create and move to a new branch"],["git stash and git stash pop","Park changes, bring them back later"],["git log --oneline --graph","Compact history view"],["git cherry-pick sha","Copy one commit onto your branch"],["git reflog","Recover commits you thought you lost"]],
+mon:[["SLI","What you measure, e.g. request success rate"],["SLO","Target for the SLI, e.g. 99.9% per month"],["Error budget","Allowed failure before you stop risky releases"],["Logs vs metrics vs traces","Events, numbers over time, request path across services"],["MTTR","Mean time to recover, lower is better"]]};
+function book(){const q=$("#bs").value.toLowerCase();$("#bk").innerHTML=Object.entries(N).map(([k,r])=>{r=r.filter(x=>!q||(x[0]+x[1]+D[k].n).toLowerCase().includes(q));return r.length?"<h3>"+D[k].e+" "+D[k].n+"</h3>"+r.map(x=>`<div class="row"><code>${x[0]}</code><span>${x[1]}</span></div>`).join(""):""}).join("")||"<p>Nothing found. Try another word.</p>"}
+const LV={basic:["Basic","Warm up"],medium:["Medium","On the job"],hard:["Hard","Interview level"]};
+const $=s=>document.querySelector(s);
+const S={t:"docker",l:"basic",i:0,sc:0,qs:[],done:false,tm:null};
+let best={};
+try{best=JSON.parse(localStorage.getItem("dd")||"{}")}catch(e){}
+const save=()=>{try{localStorage.setItem("dd",JSON.stringify(best))}catch(e){}};
+
+function chips(){
+  $("#chips").innerHTML=Object.entries(D).map(([k,v])=>`<button class="chip" data-k="${k}" aria-pressed="${k==S.t}">${v.e} ${v.n}</button>`).join("");
+  $("#lv").innerHTML=Object.entries(LV).map(([k,v])=>{const b=best[S.t+k];return `<button data-l="${k}" aria-pressed="${k==S.l}">${v[0]}<small>${b!=null?"Best "+b+"/2":v[1]}</small></button>`}).join("");
+}
+function clip(){
+  const t=D[S.t];clearInterval(S.tm);
+  $("#ht").textContent=t.e+" "+t.n+" in 5 steps";
+  $("#flow").innerHTML=t.flow.map((f,i)=>`<div class="node" id="n${i}"><b>${f[0]}</b><small>${f[1]}</small></div>`+(i<4?'<div class="arrow">›</div>':"")).join("");
+  $("#cap").textContent="Press play to watch the flow.";
+  $("#play").textContent="▶ Play clip";
+}
+function play(){
+  const t=D[S.t];clearInterval(S.tm);let i=0;
+  const step=()=>{
+    t.flow.forEach((f,j)=>{const n=$("#n"+j);n.className="node"+(j<i?" done":j==i?" on":"")});
+    $("#cap").textContent="$ "+t.flow[i][2];
+    i++;
+    if(i>t.flow.length){clearInterval(S.tm);t.flow.forEach((f,j)=>$("#n"+j).className="node done");$("#play").textContent="↻ Replay";}
+  };
+  step();S.tm=setInterval(step,2200);
+}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function start(){
+  S.i=0;S.sc=0;S.done=false;
+  S.qs=shuffle(D[S.t].q[S.l]).map(q=>({q:q[0],o:shuffle(q[1].map((x,i)=>[x,i==q[2]])),w:q[3]}));
+  chips();show();
+}
+function show(){
+  const n=S.qs.length,q=S.qs[S.i];
+  if(!q){
+    const b=Math.max(best[S.t+S.l]||0,S.sc);best[S.t+S.l]=b;save();chips();
+    const msg=S.sc==n?"Perfect. Try the next level.":S.sc>0?"Good work. Read the explanations again and retry.":"No worries. Watch the clip, then retry.";
+    $("#quiz").innerHTML=`<div class="res"><div class="big">${S.sc}/${n}</div><p>${msg}</p><button class="next" id="again">Try again</button></div>`;
+    $("#again").onclick=start;return;
+  }
+  $("#quiz").innerHTML=`<div class="bar"><i style="width:${S.i/n*100}%"></i></div><div class="meta"><span>${D[S.t].n} · ${LV[S.l][0]}</span><span>Question ${S.i+1} of ${n}</span></div><h2>${q.q}</h2>`+
+  q.o.map((o,i)=>`<button class="opt" data-i="${i}">${o[0]}</button>`).join("")+`<div id="fb"></div>`;
+  S.done=false;
+}
+document.addEventListener("click",e=>{
+  const c=e.target.closest("button");if(!c)return;
+  if(c.dataset.k){S.t=c.dataset.k;clip();start();}
+  else if(c.dataset.l){S.l=c.dataset.l;start();}
+  else if(c.classList.contains("opt")&&!S.done){
+    S.done=true;const q=S.qs[S.i],pick=+c.dataset.i;
+    document.querySelectorAll(".opt").forEach((b,i)=>{b.disabled=true;if(q.o[i][1])b.classList.add("ok");else if(i==pick)b.classList.add("no")});
+    if(q.o[pick][1])S.sc++;
+    const last=S.i==S.qs.length-1;
+    $("#fb").innerHTML=`<div class="why"><b>${q.o[pick][1]?"Correct.":"Not quite."}</b> ${q.w}</div><button class="next" id="nx">${last?"See score":"Next question"}</button>`;
+    $("#nx").onclick=()=>{S.i++;show()};
+  }
+});
+$("#play").onclick=play;
+$("#th").onclick=()=>{const r=document.documentElement,d=r.dataset.theme?r.dataset.theme=="dark":matchMedia("(prefers-color-scheme:dark)").matches;r.dataset.theme=d?"light":"dark"};
+$("#bs").oninput=book;book();clip();start();
+</script>
+</body>
+</html>
